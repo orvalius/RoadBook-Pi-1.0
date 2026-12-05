@@ -53,3 +53,32 @@ jobs:
             | grep "\[E\]" | cut -c1-1500 | sed 's/%/%25/g; s/|/%0A/g; s/^/::error title=Test fallido::/' || true
           tail -1 test.txt | sed 's/^/::notice title=Tests::/'
           exit ${status:-0}
+
+  pi-bundle:
+    # Compilación para la Raspberry Pi 2 (ARMv7, flutter-pi) con flutterpi_tool.
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.x
+          cache: true
+      - name: flutterpi_tool
+        run: flutter pub global activate flutterpi_tool
+      - name: Build armv7 (Pi 2)
+        run: |
+          flutter pub get
+          flutter pub global run flutterpi_tool build --arch=arm --cpu=generic --release > build.txt 2>&1 || status=$?
+          cat build.txt
+          if [ -n "$status" ]; then grep -iE "error|exception|fail" build.txt | head -20 | sed 's/^/::error title=Build Pi::/'; exit $status; fi
+          echo "::notice title=Bundle::$(du -sh build/flutter-pi 2>/dev/null || ls build)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roadbook-pi-2.0-armv7
+          path: flutter/build/flutter-pi
+          if-no-files-found: warn
