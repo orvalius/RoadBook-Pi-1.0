@@ -63,22 +63,32 @@ class _ActionSequenceDialogState extends State<ActionSequenceDialog> {
                 for (final a in preview!)
                   Text('• ${describeAction(a.tipo, a.payload)}', style: const TextStyle(color: RbColors.dim)),
               ])
-            : ReorderableListView.builder(
-                buildDefaultDragHandles: false,
+            : ListView.builder(
                 itemCount: _steps.length,
-                onReorder: (from, to) => setState(() {
-                  if (to > from) to--;
-                  _steps.insert(to, _steps.removeAt(from));
-                }),
                 itemBuilder: (_, i) => ListTile(
                   key: ObjectKey(_steps[i]),
-                  leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
+                  contentPadding: EdgeInsets.zero,
                   title: Text('${i + 1}. ${describeAction(_steps[i].tipo, _steps[i].payload)}'),
                   onTap: () => _editStep(i),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => setState(() => _steps.removeAt(i)),
-                  ),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: 'Subir',
+                      icon: const Icon(Icons.arrow_upward),
+                      onPressed: i == 0 ? null : () => setState(() => _steps.insert(i - 1, _steps.removeAt(i))),
+                    ),
+                    IconButton(
+                      tooltip: 'Bajar',
+                      icon: const Icon(Icons.arrow_downward),
+                      onPressed: i == _steps.length - 1
+                          ? null
+                          : () => setState(() => _steps.insert(i + 1, _steps.removeAt(i))),
+                    ),
+                    IconButton(
+                      tooltip: 'Quitar',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => setState(() => _steps.removeAt(i)),
+                    ),
+                  ]),
                 ),
               ),
       ),

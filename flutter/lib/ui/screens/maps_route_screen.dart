@@ -85,7 +85,12 @@ class _MapsRouteScreenState extends State<MapsRouteScreen> {
       return;
     }
     final rel = await importWithProgress(context, res, src, 'maps');
-    if (rel != null) setState(() => (_map, _status) = (rel, 'Mapa importado. Tocá "Usar este mapa".'));
+    if (rel != null) {
+      setState(() {
+        _map = rel;
+        _status = 'Mapa importado. Tocá "Usar este mapa".';
+      });
+    }
   }
 
   Future<void> _importRoute() async {
@@ -98,7 +103,12 @@ class _MapsRouteScreenState extends State<MapsRouteScreen> {
       return;
     }
     final rel = await importWithProgress(context, res, src, 'routes');
-    if (rel != null) setState(() => (_route, _status) = (rel, 'Ruta importada. Tocá "Usar esta ruta".'));
+    if (rel != null) {
+      setState(() {
+        _route = rel;
+        _status = 'Ruta importada. Tocá "Usar esta ruta".';
+      });
+    }
   }
 
   Future<void> _generate() async {
