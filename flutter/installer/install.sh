@@ -62,7 +62,7 @@ sudo apt-get update
 sudo apt-get install -y \
     libgl1-mesa-dri libgbm1 libegl1 libgles2 libdrm2 \
     libinput10 libxkbcommon0 libudev1 libsystemd0 \
-    libsqlite3-0 fonts-dejavu-core \
+    libsqlite3-0 fontconfig fonts-dejavu-core \
     gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-alsa \
     alsa-utils gpsd gpsd-clients
 sudo usermod -aG render,video,input,dialout,audio "$USER"
