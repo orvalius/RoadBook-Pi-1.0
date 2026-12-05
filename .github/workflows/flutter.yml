@@ -1,0 +1,40 @@
+name: Flutter 2.0
+
+on:
+  push:
+    branches: [v2.0-flutter]
+    paths: ["flutter/**", ".github/workflows/flutter.yml"]
+  pull_request:
+    paths: ["flutter/**", ".github/workflows/flutter.yml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Versión
+        run: flutter --version
+      - name: Dependencias
+        run: flutter pub get
+      - name: Formato
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Análisis
+        # Cada problema se publica como anotación del check (visible desde la API de checks).
+        run: |
+          flutter analyze --no-fatal-infos > analyze.txt 2>&1 || status=$?
+          cat analyze.txt
+          grep -E "^ *(error|warning|info) •" analyze.txt | while IFS='•' read -r level msg loc code; do
+            file=$(echo "$loc" | awk -F: '{print $1}' | xargs); line=$(echo "$loc" | awk -F: '{print $2}')
+            echo "::$( [ "$(echo $level | xargs)" = error ] && echo error || echo warning ) file=flutter/$file,line=$line::$(echo $msg | xargs) [$(echo $code | xargs)]"
+          done
+          exit ${status:-0}
+      - name: Tests
+        run: flutter test --reporter github

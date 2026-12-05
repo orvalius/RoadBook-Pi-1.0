@@ -1,0 +1,20 @@
+name: roadbook_pi
+description: RoadBook Pi 2.0 — navegación por eventos GPS para Raspberry Pi (Flutter).
+publish_to: none
+version: 2.0.0-dev
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
