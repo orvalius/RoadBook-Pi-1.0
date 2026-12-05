@@ -27,7 +27,9 @@ jobs:
         run: echo "::notice title=Flutter::$(flutter --version | head -1)"
 
       - name: Dependencias
-        run: flutter pub get
+        run: |
+          flutter pub get > pub.txt 2>&1 || { cat pub.txt; grep -vE "^\s*$" pub.txt | tail -15 | sed 's/^/::error title=pub get::/'; exit 1; }
+          cat pub.txt
       - name: Formato (informativo)
         run: |
           dart format --output=none lib test | grep -E "^Changed" | sed -E 's/^Changed (.*)$/::warning file=flutter\/\1::dart format cambiaría este archivo/' || true
@@ -42,4 +44,5 @@ jobs:
           done
           exit ${status:-0}
       - name: Tests
+        if: ${{ !cancelled() }}
         run: flutter test --reporter github

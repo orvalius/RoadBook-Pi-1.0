@@ -88,10 +88,12 @@ class AppConfig {
         return fallback;
       }
     }
-    if (node == null) return null;
-    if (T == double && node is num) return node.toDouble() as T;
-    if (T == int && node is num) return node.toInt() as T;
-    return node is T ? node : fallback;
+    final value = node;
+    if (value == null) return null;
+    if (T == double && value is num) return value.toDouble() as T;
+    if (T == int && value is num) return value.toInt() as T;
+    if (value is T) return value as T;
+    return fallback;
   }
 
   void set(String dotted, Object? value) {
