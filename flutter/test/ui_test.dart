@@ -43,7 +43,8 @@ AppController bootDemo({bool withMap = true}) {
 Future<void> tearDownApp(WidgetTester tester, AppController app) async {
   app.events.cancelAll();
   await tester.pumpWidget(const SizedBox());
-  await app.shutdown();
+  // El cierre usa E/S real (base, GPS): fuera del reloj simulado del test.
+  await tester.runAsync(app.shutdown);
   root.deleteSync(recursive: true);
 }
 
