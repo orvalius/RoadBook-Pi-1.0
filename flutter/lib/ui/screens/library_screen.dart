@@ -113,33 +113,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: const EdgeInsets.all(8),
-        child: Row(children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final c in resourceCategories)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      label: Text(categoryLabels[c] ?? c),
-                      selected: c == _category,
-                      onSelected: (_) => setState(() {
-                        _category = c;
-                        _selected = null;
-                      }),
-                    ),
-                  ),
-              ]),
+        child: Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final c in resourceCategories)
+            ChoiceChip(
+              label: Text(categoryLabels[c] ?? c),
+              selected: c == _category,
+              onSelected: (_) => setState(() {
+                _category = c;
+                _selected = null;
+              }),
             ),
-          ),
-          FilledButton.icon(onPressed: _import, icon: const Icon(Icons.download), label: const Text('Importar')),
-          const SizedBox(width: 6),
-          OutlinedButton.icon(
-            onPressed: selected == null ? null : () => _delete(selected),
-            icon: const Icon(Icons.delete),
-            label: const Text('Eliminar'),
-          ),
         ]),
       ),
       const Divider(height: 1),
@@ -164,9 +147,24 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: selected == null
-                  ? const Center(child: Text('Sin selección', style: TextStyle(color: RbColors.muted)))
-                  : _preview(selected),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(
+                  child: selected == null
+                      ? const Center(child: Text('Sin selección', style: TextStyle(color: RbColors.muted)))
+                      : _preview(selected),
+                ),
+                const SizedBox(height: 8),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  OutlinedButton.icon(
+                    onPressed: selected == null ? null : () => _delete(selected),
+                    icon: const Icon(Icons.delete),
+                    label: const Text('Eliminar'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                      onPressed: _import, icon: const Icon(Icons.download), label: const Text('Importar')),
+                ]),
+              ]),
             ),
           ),
         ]),

@@ -7,6 +7,7 @@ import 'package:roadbook_pi/core/log.dart';
 import 'package:roadbook_pi/gps/gps_source.dart';
 import 'package:roadbook_pi/main.dart';
 import 'package:roadbook_pi/services/audio.dart';
+import 'package:roadbook_pi/ui/screens/waypoints_screen.dart';
 import 'package:roadbook_pi/ui/widgets/file_browser.dart';
 
 class ManualGps extends GpsSource {
@@ -55,7 +56,7 @@ Future<void> close(WidgetTester tester, AppController app) async {
 void main() {
   testWidgets('waypoints: alta, desactivar y baja actualizan la ruta', (tester) async {
     final app = await open(tester, 'Waypoints');
-    expect(find.text('Parque de Servicios - Autódromo Cabalén'), findsOneWidget);
+    expect(find.text(app.waypoints.listAll().first.nombre), findsOneWidget);
 
     await tester.tap(find.text('Agregar'));
     await tester.pumpAndSettle();
@@ -69,7 +70,8 @@ void main() {
     expect(app.waypoints.listAll().any((w) => w.nombre == 'Control de paso'), isTrue);
 
     final nuevo = app.waypoints.listAll().firstWhere((w) => w.nombre == 'Control de paso');
-    await tester.scrollUntilVisible(find.byKey(ValueKey('wp-${nuevo.id}')), 200);
+    await tester.scrollUntilVisible(find.byKey(ValueKey('wp-${nuevo.id}')), 200,
+        scrollable: find.descendant(of: find.byType(WaypointsScreen), matching: find.byType(Scrollable)).first);
     await tester.tap(find.descendant(of: find.byKey(ValueKey('wp-${nuevo.id}')), matching: find.byType(Switch)));
     await tester.pumpAndSettle();
     expect(app.roadbook.entries, hasLength(14));
@@ -87,7 +89,8 @@ void main() {
 
   testWidgets('secuencia de acciones: agregar un paso y guardar', (tester) async {
     final app = await open(tester, 'Waypoints');
-    await tester.tap(find.byKey(const ValueKey('wp-1')));
+    final wp = app.waypoints.listAll().first;
+    await tester.tap(find.byKey(ValueKey('wp-${wp.id}')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Secuencia de acciones'));
     await tester.pumpAndSettle();
@@ -104,7 +107,7 @@ void main() {
     expect(find.textContaining('Registrar log: "Pasó por el parque"'), findsOneWidget);
     await tester.tap(find.byKey(const Key('guardar-secuencia')));
     await tester.pumpAndSettle();
-    final steps = app.actions.listForWaypoint(1);
+    final steps = app.actions.listForWaypoint(wp.id!);
     expect(steps.single.tipo, 'log_event');
     expect(steps.single.payload['message'], 'Pasó por el parque');
     expect(tester.takeException(), isNull);
