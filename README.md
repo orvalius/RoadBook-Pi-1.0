@@ -14,6 +14,11 @@ específicos, funcionando completamente offline.
 
 Licencia: [MIT](LICENSE).
 
+> **Versión 2.0 (Flutter)** en [`flutter/`](flutter/README.md): la misma
+> aplicación reescrita en Dart + Flutter para correr con flutter-pi, más
+> liviana en la Raspberry Pi. Usa los mismos datos que la 1.x. Instalación
+> en [`flutter/installer/README.md`](flutter/installer/README.md).
+
 ## Estado
 
 Los 12 sprints del roadmap original están completos, más un

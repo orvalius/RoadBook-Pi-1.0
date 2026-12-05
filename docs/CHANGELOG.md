@@ -823,3 +823,62 @@ tulip), sincronizada con la posición GPS, junto al mapa.
   tarjeta de próxima curva, vehículo y ruta en el mapa, recompuesto
   solo cerca del borde, botón de generar mapa.
 
+
+## [2.0.0] - Versión Flutter (en `flutter/`)
+
+Reescritura de la aplicación en **Dart + Flutter** para correr sobre
+**flutter-pi** (dibuja directo en la pantalla por KMS, sin escritorio ni
+Qt). La versión Python (1.3) queda en la raíz del repositorio como
+referencia y respaldo.
+
+### Compatibilidad
+
+- Usa los mismos `config.json`, `database/roadbook.db` y `resources/` que
+  la 1.x: mismas migraciones (`schema_version` 1–3) y mismas claves. Una
+  instalación existente abre sin migrar nada (test con la base real del
+  Rally de Córdoba).
+- Misma lógica de navegación: giros, tulipas, roadbook, disparo de
+  waypoints, secuencias de acciones y GPX, portada con sus tests.
+- El generador de mapas produce el mismo relieve que la 1.x (verificado
+  píxel a píxel contra `core/map_generator.py`).
+
+### Agregado
+
+- **GPS**: puerto serie (`/dev/serial0`, configurado con `stty`), gpsd
+  por socket y simulador que **recorre la ruta cargada** a la velocidad
+  elegida (la 1.x repetía tres puntos fijos).
+- **Navegación**: el vehículo se anima entre lecturas del GPS (1 Hz) en
+  vez de saltar; el mapa se puede arrastrar y un botón vuelve a seguir al
+  vehículo.
+- **Explorador de archivos táctil** para importar desde pendrives
+  (`/media`), con progreso y cancelación (flutter-pi no tiene diálogos del
+  sistema).
+- **Editor de secuencias** con pasos para subir/bajar y vista previa de la
+  secuencia por defecto.
+- **Configuración**: backend de GPS, puerto/baudios, gpsd, velocidad del
+  simulador, audio, volumen, zoom inicial y duración de las imágenes. Se
+  aplica sin reiniciar.
+- **Paquete para la Pi** armado por GitHub Actions en cada cambio
+  (artefacto `roadbook-pi-2.0-armv7`, ~32 MB, incluye flutter-pi y SQLite)
+  con `install.sh`: bibliotecas, KMS, UART del GPS sin consola, arranque
+  en consola y servicio systemd. `--datos` reutiliza la carpeta de la 1.x.
+
+### Cambiado
+
+- Audio por comando del sistema (`gst-play-1.0`, `paplay` o `aplay`) en
+  vez de pygame.
+- Plugins: se compilan dentro de la app (AOT no permite cargar código en
+  tiempo de ejecución). Incluye `example_logger`; los plugins Python de
+  `plugins/` no se cargan en la 2.0.
+
+### Pendiente
+
+- Teclado en pantalla: flutter-pi no trae uno. Para cargar textos
+  (nombres de waypoints, mensajes) hace falta un teclado USB.
+- Probar rendimiento en una Pi 2 real.
+
+### Tests
+
+- 77 tests (`flutter test`): núcleo, datos, compatibilidad con la base
+  1.x, GPS (serie, gpsd con servidor local, simulador), audio, pantallas
+  a 800×480 (sin desbordes), generador de mapas.

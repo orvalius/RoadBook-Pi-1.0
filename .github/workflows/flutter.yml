@@ -84,7 +84,7 @@ jobs:
           flutterpi_tool build --arch=arm --cpu=generic --release > build.txt 2>&1 || status=$?
           cat build.txt
           if [ -n "$status" ]; then grep -vE "^\s*$" build.txt | tail -20 | sed 's/^/::error title=Build Pi::/'; exit $status; fi
-          mkdir -p dist && cp -r build/flutter-pi/. dist/app && cp installer/* dist/
+          mkdir -p dist && cp -r build/flutter-pi/armv7-generic/. dist/app && cp installer/* dist/
           chmod +x dist/install.sh
           echo "::notice title=Bundle::$(du -sh dist | cut -f1) — $(cd dist/app && find . -maxdepth 2 -type f | sort | tr '\n' ' ')"
           find dist/app -name '*.so*' | grep -q sqlite || echo "::warning title=SQLite::El paquete no trae libsqlite3: se usará la del sistema (libsqlite3-0)"
