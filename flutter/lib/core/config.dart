@@ -24,6 +24,7 @@ Map<String, Object?> get defaultConfig => {
         'serial_port': '/dev/serial0',
         'serial_baudrate': 9600,
         'simulator_interval_seconds': 1.0,
+        'simulator_speed_kmh': 50.0,
         'reconnect_interval_seconds': 5.0,
       },
       'navigation': {'heading_tolerance_degrees': 45.0},
@@ -39,19 +40,25 @@ Map<String, Object?> get defaultConfig => {
       'roadbook': {'gpx_path': null},
     };
 
-Map<String, Object?> _deepMerge(Map<String, Object?> base, Map<String, Object?> over) {
-  final out = <String, Object?>{...base};
+/// Copia profunda con mapas `Map<String, Object?>` mutables. Los literales
+/// como `{'gpx_path': null}` se infieren `Map<String, Null>` y no admitirían
+/// después un `set` con un String.
+Map<String, Object?> _normalize(Map<dynamic, dynamic> m) => {
+      for (final e in m.entries)
+        '${e.key}': e.value is Map ? _normalize(e.value as Map) : e.value,
+    };
+
+Map<String, Object?> _deepMerge(Map<dynamic, dynamic> base, Map<dynamic, dynamic> over) {
+  final out = _normalize(base);
   over.forEach((k, v) {
-    final b = out[k];
-    out[k] = (b is Map && v is Map)
-        ? _deepMerge(b.cast<String, Object?>(), v.cast<String, Object?>())
-        : v;
+    final b = out['$k'];
+    out['$k'] = (b is Map && v is Map) ? _deepMerge(b, v) : (v is Map ? _normalize(v) : v);
   });
   return out;
 }
 
 class AppConfig {
-  AppConfig(this.path) : _data = defaultConfig {
+  AppConfig(this.path) : _data = _normalize(defaultConfig) {
     load();
   }
 
@@ -73,7 +80,7 @@ class AppConfig {
     }
     try {
       final raw = jsonDecode(file.readAsStringSync());
-      if (raw is Map) _data = _deepMerge(defaultConfig, raw.cast<String, Object?>());
+      if (raw is Map) _data = _deepMerge(defaultConfig, raw);
     } on FormatException catch (e) {
       _log.severe('config.json inválido ($e): se usan valores por defecto');
     }
