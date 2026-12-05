@@ -8,9 +8,14 @@ on:
     paths: ["flutter/**", ".github/workflows/flutter.yml"]
   workflow_dispatch:
 
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: flutter
@@ -46,7 +51,7 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() }}
         run: |
-          flutter test --reporter expanded > test.txt 2>&1 || status=$?
+          flutter test --timeout 90s --reporter expanded > test.txt 2>&1 || status=$?
           cat test.txt
           # Cada test que falla, con sus primeras líneas de error, como anotación.
           awk '/\[E\]/{n=14} n>0{print; n--}' test.txt | tr '\n' '|' | sed 's/|[0-9][0-9]:[0-9][0-9] +/\n&/g' \
@@ -58,6 +63,7 @@ jobs:
     # Compilación para la Raspberry Pi 2 (ARMv7, flutter-pi) con flutterpi_tool.
     needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: flutter
