@@ -75,13 +75,15 @@ jobs:
           flutter-version: 3.44.x
           cache: true
       - name: flutterpi_tool
-        run: flutter pub global activate flutterpi_tool
+        run: |
+          flutter pub global activate flutterpi_tool
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
       - name: Build armv7 (Pi 2)
         run: |
           flutter pub get
-          flutter pub global run flutterpi_tool build --arch=arm --cpu=generic --release > build.txt 2>&1 || status=$?
+          flutterpi_tool build --arch=arm --cpu=generic --release > build.txt 2>&1 || status=$?
           cat build.txt
-          if [ -n "$status" ]; then grep -iE "error|exception|fail" build.txt | head -20 | sed 's/^/::error title=Build Pi::/'; exit $status; fi
+          if [ -n "$status" ]; then grep -vE "^\s*$" build.txt | tail -20 | sed 's/^/::error title=Build Pi::/'; exit $status; fi
           echo "::notice title=Bundle::$(du -sh build/flutter-pi 2>/dev/null || ls build)"
       - uses: actions/upload-artifact@v4
         with:
