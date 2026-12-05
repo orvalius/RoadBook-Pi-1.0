@@ -246,6 +246,31 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  // --------------------------------------------------- cambios desde la UI
+
+  /// Activa otro mapa offline (ruta relativa de la biblioteca, o null).
+  void useMap(String? relative) {
+    config.set('maps.mbtiles_path', relative);
+    config.save();
+    reloadMap();
+  }
+
+  /// Activa otro track GPX (ruta relativa de la biblioteca, o null).
+  void useRoute(String? relative) {
+    config.set('roadbook.gpx_path', relative);
+    config.save();
+    reloadRoute();
+  }
+
+  /// Guarda la configuración y aplica lo que cambia en caliente.
+  void applySettings() {
+    config.save();
+    audio.volume = config.get<double>('audio.volume', 0.8)!;
+    events.defaultImageSeconds = config.get<double>('graphics.image_display_seconds', 5.0)!;
+    restartGps();
+    notifyListeners();
+  }
+
   // ----------------------------------------------------------------- cierre
 
   /// Libera todo en orden inverso; cada paso es independiente para no dejar

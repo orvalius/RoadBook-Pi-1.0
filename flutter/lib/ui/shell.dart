@@ -7,7 +7,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app/app_controller.dart';
+import 'screens/library_screen.dart';
+import 'screens/logs_screen.dart';
+import 'screens/maps_route_screen.dart';
 import 'screens/navigation_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/waypoints_screen.dart';
 import 'theme.dart';
 
 typedef ScreenBuilder = Widget Function(AppController app);
@@ -104,19 +109,11 @@ class _SideButton extends StatelessWidget {
 }
 
 /// Pantallas de la versión 2.0, en el mismo orden que la 1.x.
-List<ScreenSpec> defaultScreens() => [
+List<ScreenSpec> defaultScreens({MapGenerator? generator}) => [
       ScreenSpec('Navegación', Icons.navigation, (a) => NavigationScreen(app: a)),
-      ScreenSpec('Waypoints', Icons.place, (a) => const _Pending('Waypoints')),
-      ScreenSpec('Biblioteca', Icons.photo_library, (a) => const _Pending('Biblioteca')),
-      ScreenSpec('Mapas y ruta', Icons.map, (a) => const _Pending('Mapas y ruta')),
-      ScreenSpec('Configuración', Icons.settings, (a) => const _Pending('Configuración')),
-      ScreenSpec('Logs', Icons.article, (a) => const _Pending('Logs')),
+      ScreenSpec('Waypoints', Icons.place, (a) => WaypointsScreen(app: a)),
+      ScreenSpec('Biblioteca', Icons.photo_library, (a) => LibraryScreen(app: a)),
+      ScreenSpec('Mapas y ruta', Icons.map, (a) => MapsRouteScreen(app: a, generator: generator)),
+      ScreenSpec('Configuración', Icons.settings, (a) => SettingsScreen(app: a)),
+      ScreenSpec('Logs', Icons.article, (a) => const LogsScreen()),
     ];
-
-class _Pending extends StatelessWidget {
-  const _Pending(this.name);
-  final String name;
-  @override
-  Widget build(BuildContext context) =>
-      Center(child: Text('$name: en construcción', style: const TextStyle(color: RbColors.muted)));
-}
