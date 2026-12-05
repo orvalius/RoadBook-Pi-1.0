@@ -45,4 +45,11 @@ jobs:
           exit ${status:-0}
       - name: Tests
         if: ${{ !cancelled() }}
-        run: flutter test --reporter github
+        run: |
+          flutter test --reporter expanded > test.txt 2>&1 || status=$?
+          cat test.txt
+          # Cada test que falla, con sus primeras líneas de error, como anotación.
+          awk '/\[E\]/{n=14} n>0{print; n--}' test.txt | tr '\n' '|' | sed 's/|[0-9][0-9]:[0-9][0-9] +/\n&/g' \
+            | grep "\[E\]" | cut -c1-1500 | sed 's/%/%25/g; s/|/%0A/g; s/^/::error title=Test fallido::/' || true
+          tail -1 test.txt | sed 's/^/::notice title=Tests::/'
+          exit ${status:-0}
