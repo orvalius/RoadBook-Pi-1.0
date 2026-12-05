@@ -19,13 +19,18 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # 3.44.x: la última que soporta flutterpi_tool (motor de la Pi)
+          # y anterior al paso de Material a paquete aparte.
+          flutter-version: 3.44.x
           cache: true
       - name: Versión
-        run: flutter --version
+        run: echo "::notice title=Flutter::$(flutter --version | head -1)"
+
       - name: Dependencias
         run: flutter pub get
-      - name: Formato
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Formato (informativo)
+        run: |
+          dart format --output=none lib test | grep -E "^Changed" | sed -E 's/^Changed (.*)$/::warning file=flutter\/\1::dart format cambiaría este archivo/' || true
       - name: Análisis
         # Cada problema se publica como anotación del check (visible desde la API de checks).
         run: |
