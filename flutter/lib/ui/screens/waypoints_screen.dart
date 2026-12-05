@@ -231,6 +231,7 @@ class _WaypointDialogState extends State<WaypointDialog> {
     final files = widget.app.resources.list(category);
     final rels = [for (final f in files) widget.app.resources.toRelative(category, f)];
     return DropdownButtonFormField<String?>(
+            isExpanded: true,
       initialValue: rels.contains(value) ? value : null,
       decoration: InputDecoration(labelText: label),
       items: [
@@ -302,6 +303,7 @@ class _WaypointDialogState extends State<WaypointDialog> {
                 gap,
                 Expanded(
                   child: DropdownButtonFormField<String>(
+            isExpanded: true,
                     initialValue: iconChoices.any((c) => c.$1 == w.icono) ? w.icono : 'generico',
                     decoration: const InputDecoration(labelText: 'Ícono en roadbook'),
                     items: [for (final (v, l) in iconChoices) DropdownMenuItem(value: v, child: Text(l))],

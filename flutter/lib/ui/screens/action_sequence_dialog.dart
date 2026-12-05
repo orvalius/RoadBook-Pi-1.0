@@ -128,6 +128,7 @@ class _StepDialogState extends State<_StepDialog> {
     final rels = [for (final f in res.list(category)) res.toRelative(category, f)];
     final current = _payload['path'];
     return DropdownButtonFormField<String>(
+            isExpanded: true,
       initialValue: rels.contains(current) ? current as String : null,
       decoration: const InputDecoration(labelText: 'Archivo de la biblioteca'),
       items: [for (final r in rels) DropdownMenuItem(value: r, child: Text(r.split('/').last))],
@@ -145,6 +146,7 @@ class _StepDialogState extends State<_StepDialog> {
           ),
         ActionType.logEvent => TextField(controller: _text, decoration: const InputDecoration(labelText: 'Mensaje')),
         ActionType.runPlugin => DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: widget.app.plugins.names.contains(_payload['plugin_name'])
                 ? _payload['plugin_name'] as String
                 : null,
@@ -183,6 +185,7 @@ class _StepDialogState extends State<_StepDialog> {
           width: 420,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<ActionType>(
+            isExpanded: true,
               initialValue: _type,
               decoration: const InputDecoration(labelText: 'Acción'),
               items: [for (final t in ActionType.values) DropdownMenuItem(value: t, child: Text(t.label))],

@@ -138,6 +138,7 @@ class _MapsRouteScreenState extends State<MapsRouteScreen> {
           Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
+            isExpanded: true,
             key: ValueKey('$title-$value-${options.length}'),
             initialValue: options.contains(value) ? value : null,
             items: [

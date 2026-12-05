@@ -53,19 +53,29 @@ Future<void> close(WidgetTester tester, AppController app) async {
   root.deleteSync(recursive: true);
 }
 
+/// Falla mostrando el detalle completo (qué widget desborda y dónde).
+void noErrors(WidgetTester tester, String step) {
+  final e = tester.takeException();
+  if (e == null) return;
+  fail('[$step] ${e is FlutterError ? e.toStringDeep() : e}');
+}
+
 void main() {
   testWidgets('waypoints: alta, desactivar y baja actualizan la ruta', (tester) async {
     final app = await open(tester, 'Waypoints');
     expect(find.text(app.waypoints.listAll().first.nombre), findsOneWidget);
 
+    noErrors(tester, 'lista');
     await tester.tap(find.text('Agregar'));
     await tester.pumpAndSettle();
+    noErrors(tester, 'diálogo');
     await tester.tap(find.byKey(const Key('guardar')));
     await tester.pumpAndSettle();
     expect(find.text('El nombre es obligatorio'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('nombre')), 'Control de paso');
     await tester.tap(find.byKey(const Key('guardar')));
     await tester.pumpAndSettle();
+    noErrors(tester, 'alta');
     expect(app.roadbook.entries, hasLength(15));
     expect(app.waypoints.listAll().any((w) => w.nombre == 'Control de paso'), isTrue);
 
@@ -74,6 +84,7 @@ void main() {
         scrollable: find.descendant(of: find.byType(WaypointsScreen), matching: find.byType(Scrollable)).first);
     await tester.tap(find.descendant(of: find.byKey(ValueKey('wp-${nuevo.id}')), matching: find.byType(Switch)));
     await tester.pumpAndSettle();
+    noErrors(tester, 'desactivar');
     expect(app.roadbook.entries, hasLength(14));
 
     await tester.tap(find.byKey(ValueKey('wp-${nuevo.id}')));
@@ -83,7 +94,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
     await tester.pumpAndSettle();
     expect(app.waypoints.listAll(), hasLength(14));
-    expect(tester.takeException(), isNull);
+    noErrors(tester, 'final');
     await close(tester, app);
   });
 
@@ -110,7 +121,7 @@ void main() {
     final steps = app.actions.listForWaypoint(wp.id!);
     expect(steps.single.tipo, 'log_event');
     expect(steps.single.payload['message'], 'Pasó por el parque');
-    expect(tester.takeException(), isNull);
+    noErrors(tester, 'final');
     await close(tester, app);
   });
 
@@ -139,7 +150,7 @@ void main() {
     expect(app.track, hasLength(3));
     // Se guardó en config.json, igual que la 1.x.
     expect(File('${root.path}/config.json').readAsStringSync(), contains('resources/routes/ruta.gpx'));
-    expect(tester.takeException(), isNull);
+    noErrors(tester, 'final');
     await close(tester, app);
   });
 
@@ -154,7 +165,7 @@ void main() {
     expect(app.config.get<String>('gps.backend'), 'gpsd');
     expect(app.config.get<String>('gps.gpsd_host'), '192.168.0.10');
     expect(File('${root.path}/config.json').readAsStringSync(), contains('"gpsd"'));
-    expect(tester.takeException(), isNull);
+    noErrors(tester, 'final');
     await close(tester, app);
   });
 
@@ -171,7 +182,7 @@ void main() {
     appLogger('test').warning('aviso de prueba');
     await tester.pumpAndSettle();
     expect(find.textContaining('aviso de prueba'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    noErrors(tester, 'final');
     await close(tester, app);
   });
 
