@@ -65,13 +65,18 @@ class NavMap extends StatefulWidget {
 
 class _NavMapState extends State<NavMap> with SingleTickerProviderStateMixin {
   final _controller = MapController();
-  late final AnimationController _anim =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..addListener(_onTick);
+  late final AnimationController _anim;
   LatLon? _from, _to, _shown;
   double _heading = 0;
   bool _follow = true;
   bool _ready = false;
   Size _size = Size.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..addListener(_onTick);
+  }
 
   @override
   void didUpdateWidget(NavMap old) {
