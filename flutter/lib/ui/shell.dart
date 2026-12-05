@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app/app_controller.dart';
+import 'generate_map.dart';
 import 'screens/library_screen.dart';
 import 'screens/logs_screen.dart';
 import 'screens/maps_route_screen.dart';
@@ -109,7 +110,7 @@ class _SideButton extends StatelessWidget {
 }
 
 /// Pantallas de la versión 2.0, en el mismo orden que la 1.x.
-List<ScreenSpec> defaultScreens({MapGenerator? generator}) => [
+List<ScreenSpec> defaultScreens({MapGenerator? generator = generateRouteMapDialog}) => [
       ScreenSpec('Navegación', Icons.navigation, (a) => NavigationScreen(app: a)),
       ScreenSpec('Waypoints', Icons.place, (a) => WaypointsScreen(app: a)),
       ScreenSpec('Biblioteca', Icons.photo_library, (a) => LibraryScreen(app: a)),
