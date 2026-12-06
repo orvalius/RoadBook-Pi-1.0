@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'app/app_controller.dart';
 import 'ui/shell.dart';
 import 'ui/theme.dart';
+import 'ui/widgets/on_screen_keyboard.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +48,13 @@ class RoadBookApp extends StatelessWidget {
         title: 'RoadBook Pi',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        builder: (context, child) => ListenableBuilder(
+          listenable: app,
+          builder: (context, _) => OnScreenKeyboardHost(
+            enabled: app.config.get<bool>('display.on_screen_keyboard', true)!,
+            child: child ?? const SizedBox(),
+          ),
+        ),
         home: Shell(app: app, screens: screens ?? defaultScreens()),
       );
 }

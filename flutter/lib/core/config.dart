@@ -33,7 +33,7 @@ Map<String, Object?> get defaultConfig => {
         'mbtiles_path': null,
         'default_zoom': 15,
       },
-      'display': {'fullscreen': true, 'width': 800, 'height': 480},
+      'display': {'fullscreen': true, 'width': 800, 'height': 480, 'on_screen_keyboard': true},
       'audio': {'enabled': true, 'volume': 0.8},
       'database': {'path': 'database/roadbook.db'},
       'plugins': {'enabled': <String>[]},

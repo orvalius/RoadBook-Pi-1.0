@@ -265,12 +265,16 @@ class _WaypointDialogState extends State<WaypointDialog> {
                 Expanded(
                     child: TextFormField(
                         controller: _lat,
+                        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                        
                         decoration: const InputDecoration(labelText: 'Latitud'),
                         validator: (v) => _number(v, -90, 90))),
                 gap,
                 Expanded(
                     child: TextFormField(
                         controller: _lon,
+                        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                        
                         decoration: const InputDecoration(labelText: 'Longitud'),
                         validator: (v) => _number(v, -180, 180))),
                 IconButton(
@@ -284,16 +288,22 @@ class _WaypointDialogState extends State<WaypointDialog> {
                 Expanded(
                     child: TextFormField(
                         controller: _radio,
+                        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                        
                         decoration: const InputDecoration(labelText: 'Radio (m)'),
                         validator: (v) => _number(v, 1, 10000))),
                 gap,
                 Expanded(
                     child: TextFormField(
-                        controller: _prioridad, decoration: const InputDecoration(labelText: 'Prioridad'))),
+                        controller: _prioridad,
+                        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                         decoration: const InputDecoration(labelText: 'Prioridad'))),
                 gap,
                 Expanded(
                     child: TextFormField(
-                        controller: _orden, decoration: const InputDecoration(labelText: 'Orden en la ruta'))),
+                        controller: _orden,
+                        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                         decoration: const InputDecoration(labelText: 'Orden en la ruta'))),
               ]),
               gap,
               Row(children: [

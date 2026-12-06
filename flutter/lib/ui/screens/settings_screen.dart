@@ -28,6 +28,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late double _volume = c.get<double>('audio.volume', 0.8)!;
   late double _zoom = c.get<double>('maps.default_zoom', 15.0)!;
   late double _imageSeconds = c.get<double>('graphics.image_display_seconds', 5.0)!;
+  late bool _keyboard = c.get<bool>('display.on_screen_keyboard', true)!;
   bool _dirty = false;
 
   @override
@@ -54,7 +55,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ..set('audio.enabled', _audio)
       ..set('audio.volume', _volume)
       ..set('maps.default_zoom', _zoom)
-      ..set('graphics.image_display_seconds', _imageSeconds);
+      ..set('graphics.image_display_seconds', _imageSeconds)
+      ..set('display.on_screen_keyboard', _keyboard);
     widget.app.applySettings();
     setState(() => _dirty = false);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Configuración guardada')));
@@ -117,6 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   width: 120,
                   child: TextField(
                       controller: _port,
+                      keyboardType: TextInputType.number,
                       decoration: const InputDecoration(labelText: 'Puerto'),
                       onChanged: (_) => _set(() {}))),
             ]),
@@ -137,6 +140,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _slider('Zoom inicial del mapa', _zoom, 10, 18, 8, '${_zoom.round()}', (v) => _set(() => _zoom = v)),
           _slider('Imagen de waypoint', _imageSeconds, 1, 30, 29, '${_imageSeconds.round()} s',
               (v) => _set(() => _imageSeconds = v)),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Teclado en pantalla (desactivar si hay teclado USB)'),
+            value: _keyboard,
+            onChanged: (v) => _set(() => _keyboard = v),
+          ),
           const SizedBox(height: 8),
           Text('RoadBook Pi $appVersion · ${widget.app.root}',
               style: const TextStyle(color: RbColors.faint, fontSize: 11)),
