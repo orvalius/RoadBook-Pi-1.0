@@ -93,3 +93,33 @@ jobs:
           name: roadbook-pi-2.0-armv7
           path: flutter/dist
           if-no-files-found: error
+
+  web-demo:
+    # Demo en el navegador: la pantalla de navegación real con el simulador.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.x
+          cache: true
+      - name: Build web
+        run: |
+          flutter create --platforms web --project-name roadbook_pi . > /dev/null
+          flutter pub get
+          flutter test tool/gen_demo_tiles_test.dart
+          flutter build web --release -t lib/demo/web_main.dart --no-web-resources-cdn --pwa-strategy=none
+          sed -i 's|<base href="/">|<base href="./">|' build/web/index.html
+          cp -r build/demo_tiles build/web/demo_tiles
+          echo "::notice title=Demo web::$(du -sh build/web | cut -f1), $(find build/web -type f | wc -l) archivos"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roadbook-pi-2.0-web-demo
+          path: flutter/build/web
+          if-no-files-found: error

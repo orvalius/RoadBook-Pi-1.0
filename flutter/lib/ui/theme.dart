@@ -22,6 +22,7 @@ abstract final class RbColors {
 ThemeData buildTheme() {
   final base = ThemeData(
     brightness: Brightness.dark,
+    fontFamily: 'DejaVu Sans',
     colorScheme: const ColorScheme.dark(
       primary: RbColors.hot,
       secondary: RbColors.hot,

@@ -17,12 +17,12 @@ const iconMap = <String, String>{
   'curva_izq': '↰',
   'curva_der': '↱',
   'peligro': '⚠',
-  'vado': '〜',
+  'vado': '≈',
   'recta': '↑',
-  'largada': '🏁',
-  'llegada': '🏁',
+  'largada': '⚑',
+  'llegada': '⚑',
   'stop': '■',
-  'fuente': '⛽',
+  'fuente': '⛁',
   'generico': '●',
 };
 

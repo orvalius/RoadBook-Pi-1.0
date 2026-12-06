@@ -16,6 +16,7 @@ import '../core/config.dart';
 import '../core/event_engine.dart';
 import '../core/geo.dart';
 import '../core/log.dart';
+import '../core/log_setup.dart';
 import '../core/mbtiles.dart';
 import '../core/models.dart';
 import '../core/navigation_engine.dart';
@@ -26,6 +27,7 @@ import '../core/route.dart';
 import '../data/database.dart';
 import '../data/repositories.dart';
 import '../gps/gps_source.dart';
+import '../ui/map/mbtiles_tile_provider.dart';
 import '../services/audio.dart';
 
 final _log = appLogger('app');
@@ -121,6 +123,9 @@ class AppController extends ChangeNotifier {
   DateTime? lastFix;
 
   MbtilesReader? mapReader;
+
+  /// Proveedor de tiles del mapa activo (se crea una vez por mapa).
+  MbtilesTileProvider? mapTiles;
   MbtilesInfo? mapInfo;
   String? mapError;
 
@@ -159,6 +164,7 @@ class AppController extends ChangeNotifier {
   void reloadMap() {
     mapReader?.close();
     mapReader = null;
+    mapTiles = null;
     mapInfo = null;
     mapError = null;
     final rel = config.get<String>('maps.mbtiles_path');
@@ -171,6 +177,7 @@ class AppController extends ChangeNotifier {
           mapInfo = null;
         } else {
           mapReader = MbtilesReader.open(path);
+          if (mapReader != null) mapTiles = MbtilesTileProvider(mapReader!);
         }
       } on InvalidMbtilesException catch (e) {
         mapError = e.toString();

@@ -4,7 +4,6 @@ library;
 
 import 'dart:async';
 import 'dart:collection';
-import 'dart:io';
 
 import 'package:logging/logging.dart';
 
@@ -42,28 +41,3 @@ String formatRecord(LogRecord r) {
   return '$t | ${r.level.name.padRight(7)} | $name | ${r.message}$error';
 }
 
-StreamSubscription<LogRecord>? _subscription;
-IOSink? _fileSink;
-
-/// Configura el logging global. [logFile] es opcional (ej: logs/roadbook.log).
-void configureLogging({Level level = Level.INFO, String? logFile, bool console = true}) {
-  hierarchicalLoggingEnabled = false;
-  Logger.root.level = level;
-  _subscription?.cancel();
-  _fileSink?.close();
-  _fileSink = null;
-  if (logFile != null) {
-    try {
-      final file = File(logFile)..parent.createSync(recursive: true);
-      _fileSink = file.openWrite(mode: FileMode.append);
-    } on FileSystemException catch (e) {
-      stderr.writeln('No se pudo abrir el log $logFile: $e');
-    }
-  }
-  _subscription = Logger.root.onRecord.listen((r) {
-    LogBuffer.instance.add(r);
-    final line = formatRecord(r);
-    if (console) stdout.writeln(line);
-    _fileSink?.writeln(line);
-  });
-}

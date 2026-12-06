@@ -1,0 +1,32 @@
+// Genera los tiles de la demo web con el generador de mapas de la 2.0.
+// Uso (desde flutter/): flutter test tool/gen_demo_tiles_test.dart
+// Salida: build/demo_tiles/z/x/y.jpg
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roadbook_pi/core/terrain.dart';
+import 'package:roadbook_pi/demo/demo_route.dart';
+import 'package:roadbook_pi/demo/web_main.dart';
+import 'package:roadbook_pi/services/map_generator.dart';
+
+void main() {
+  testWidgets('tiles de la demo', (tester) async {
+    final wps = demoWaypoints();
+    final route = RouteMap(
+      line: [for (final w in wps) (lat: w.latitud, lon: w.longitud)],
+      notes: [for (final w in wps) (w.latitud, w.longitud, w.nombre)],
+    );
+    final tiles = tilesFor(boundsWithMargin(route.line, demoMarginKm), demoMinZoom, demoMaxZoom);
+    await tester.runAsync(() async {
+      final labels = {for (var z = demoMinZoom; z <= demoMaxZoom; z++) z: placeLabels(route.notes, z)};
+      for (final (z, x, y) in tiles) {
+        final jpg = await renderTile(route, z, x, y, labels[z]!, quality: 82);
+        File('build/demo_tiles/$z/$x/$y.jpg')
+          ..parent.createSync(recursive: true)
+          ..writeAsBytesSync(jpg);
+      }
+    });
+    // ignore: avoid_print
+    print('Tiles generados: ${tiles.length}');
+  }, timeout: const Timeout(Duration(minutes: 20)));
+}

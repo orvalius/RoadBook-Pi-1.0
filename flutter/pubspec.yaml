@@ -25,3 +25,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Fuente propia: misma letra en la Pi y en la demo web (que no puede bajar
+  # fuentes de Google), con ñ, tildes y los símbolos de la tira.
+  fonts:
+    - family: DejaVu Sans
+      fonts:
+        - asset: fonts/DejaVuSans.ttf
+        - asset: fonts/DejaVuSans-Bold.ttf
+          weight: 700

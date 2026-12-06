@@ -14,10 +14,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../core/geo.dart';
-import '../../core/mbtiles.dart';
 import '../../core/models.dart';
 import '../theme.dart';
-import 'mbtiles_tile_provider.dart';
 
 /// Punto a [meters] de [p] con rumbo [bearing] (aprox. local, sobra para el mapa).
 LatLon offsetPoint(LatLon p, double bearing, double meters) {
@@ -34,8 +32,11 @@ double metersPerPixel(double lat, double zoom) =>
 class NavMap extends StatefulWidget {
   const NavMap({
     super.key,
-    this.reader,
-    this.info,
+    this.tiles,
+    this.minNativeZoom,
+    this.maxNativeZoom,
+    this.mapCenter,
+    this.noMapText = 'Sin mapa offline (cargalo en "Mapas y ruta")',
     required this.route,
     required this.notes,
     this.currentIndex = 0,
@@ -44,8 +45,13 @@ class NavMap extends StatefulWidget {
     this.lookAhead = 0.25,
   });
 
-  final MbtilesReader? reader;
-  final MbtilesInfo? info;
+  /// Tiles del mapa (MBTiles en la Pi, archivos en la demo web), o null.
+  final TileProvider? tiles;
+  final int? minNativeZoom, maxNativeZoom;
+
+  /// Centro del mapa si todavía no hay posición ni notas.
+  final LatLon? mapCenter;
+  final String noMapText;
 
   /// Traza de la ruta (track GPX, o la línea entre notas si no hay GPX).
   final List<LatLon> route;
@@ -123,13 +129,8 @@ class _NavMapState extends State<NavMap> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final info = widget.info;
     final start = _shown ??
-        (widget.notes.isNotEmpty
-            ? widget.notes.first
-            : info?.bounds != null
-                ? (lat: (info!.bounds!.$2 + info.bounds!.$4) / 2, lon: (info.bounds!.$1 + info.bounds!.$3) / 2)
-                : (lat: -31.42, lon: -64.18));
+        (widget.notes.isNotEmpty ? widget.notes.first : widget.mapCenter ?? (lat: -31.42, lon: -64.18));
     final cur = widget.currentIndex.clamp(0, math.max(0, widget.notes.length - 1));
     return LayoutBuilder(builder: (context, constraints) {
       _size = constraints.biggest;
@@ -139,8 +140,8 @@ class _NavMapState extends State<NavMap> with SingleTickerProviderStateMixin {
           options: MapOptions(
             initialCenter: _ll(start),
             initialZoom: widget.zoom,
-            minZoom: math.max(1, (info?.minZoom ?? 3) - 2).toDouble(),
-            maxZoom: math.min(20, (info?.maxZoom ?? 17) + 2).toDouble(),
+            minZoom: math.max(1, (widget.minNativeZoom ?? 3) - 2).toDouble(),
+            maxZoom: math.min(20, (widget.maxNativeZoom ?? 17) + 2).toDouble(),
             backgroundColor: const Color(0xFF20262E),
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.drag | InteractiveFlag.pinchZoom),
             onMapReady: () {
@@ -152,11 +153,11 @@ class _NavMapState extends State<NavMap> with SingleTickerProviderStateMixin {
             },
           ),
           children: [
-            if (widget.reader != null)
+            if (widget.tiles != null)
               TileLayer(
-                tileProvider: MbtilesTileProvider(widget.reader!),
-                minNativeZoom: info?.minZoom ?? 0,
-                maxNativeZoom: info?.maxZoom ?? 19,
+                tileProvider: widget.tiles,
+                minNativeZoom: widget.minNativeZoom ?? 0,
+                maxNativeZoom: widget.maxNativeZoom ?? 19,
               ),
             if (widget.route.length >= 2)
               PolylineLayer(polylines: [
@@ -188,12 +189,8 @@ class _NavMapState extends State<NavMap> with SingleTickerProviderStateMixin {
             ]),
           ],
         ),
-        if (widget.reader == null)
-          const Positioned(
-            top: 8,
-            left: 8,
-            child: _Badge(text: 'Sin mapa offline (cargalo en "Mapas y ruta")'),
-          ),
+        if (widget.tiles == null)
+          Positioned(top: 8, left: 8, child: _Badge(text: widget.noMapText)),
         if (!_follow)
           Positioned(
             right: 10,

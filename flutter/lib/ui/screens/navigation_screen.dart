@@ -29,8 +29,15 @@ class NavigationScreen extends StatelessWidget {
               flex: 3,
               child: Stack(fit: StackFit.expand, children: [
                 NavMap(
-                  reader: app.mapReader,
-                  info: app.mapInfo,
+                  tiles: app.mapTiles,
+                  minNativeZoom: app.mapInfo?.minZoom,
+                  maxNativeZoom: app.mapInfo?.maxZoom,
+                  mapCenter: app.mapInfo?.bounds == null
+                      ? null
+                      : (
+                          lat: (app.mapInfo!.bounds!.$2 + app.mapInfo!.bounds!.$4) / 2,
+                          lon: (app.mapInfo!.bounds!.$1 + app.mapInfo!.bounds!.$3) / 2,
+                        ),
                   route: app.routeLine,
                   notes: app.notePoints,
                   currentIndex: st?.currentIndex ?? 0,

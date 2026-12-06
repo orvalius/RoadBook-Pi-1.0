@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roadbook_pi/app/app_controller.dart';
 import 'package:roadbook_pi/core/log.dart';
+import 'package:roadbook_pi/core/log_setup.dart';
 import 'package:roadbook_pi/gps/gps_source.dart';
 import 'package:roadbook_pi/main.dart';
 import 'package:roadbook_pi/services/audio.dart';
