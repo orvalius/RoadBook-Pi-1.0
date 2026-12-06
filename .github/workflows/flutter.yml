@@ -118,7 +118,7 @@ jobs:
           flutter test tool/gen_demo_tiles_test.dart
           flutter build web --release -t lib/demo/web_main.dart --no-web-resources-cdn --pwa-strategy=none
           sed -i 's|<base href="/">|<base href="./">|' build/web/index.html
-          cp -r build/demo_tiles build/web/demo_tiles
+          cp build/demo_tiles.bin build/web/
           echo "::notice title=Demo web::$(du -sh build/web | cut -f1), $(find build/web -type f | wc -l) archivos"
       - uses: actions/upload-artifact@v4
         with:

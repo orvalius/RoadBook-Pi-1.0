@@ -7,15 +7,16 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../core/geo.dart';
 import '../core/models.dart';
 import '../core/navigation_engine.dart';
 import '../core/roadbook_engine.dart';
-import '../core/terrain.dart' show boundsWithMargin, tilesFor;
 import '../gps/gps_base.dart';
 import '../ui/format.dart';
 import '../ui/map/nav_map.dart';
@@ -31,15 +32,34 @@ const demoMinZoom = 11, demoMaxZoom = 15, demoMarginKm = 3.0;
 final _transparent = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
 
-/// Tiles servidos como archivos junto a la página (demo_tiles/z/x/y.jpg).
-class DemoTiles extends TileProvider {
-  DemoTiles(this.available);
-  final Set<(int, int, int)> available;
+/// Todos los tiles de la demo en un solo archivo junto a la página
+/// (demo_tiles.bin): [largo del índice u32][índice JSON "z/x/y": [inicio,
+/// largo]][JPEGs]. Una sola descarga en vez de cientos.
+class DemoTilePack extends TileProvider {
+  DemoTilePack(this._index, this._data);
+
+  static Future<DemoTilePack> load() async {
+    final bytes = await NetworkAssetBundle(Uri.base).load('demo_tiles.bin');
+    final all = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
+    final n = bytes.getUint32(0, Endian.little);
+    final raw = jsonDecode(utf8.decode(all.sublist(4, 4 + n))) as Map<String, dynamic>;
+    return DemoTilePack(
+      {for (final e in raw.entries) e.key: ((e.value as List)[0] as int, (e.value as List)[1] as int)},
+      Uint8List.sublistView(all, 4 + n),
+    );
+  }
+
+  final Map<String, (int, int)> _index;
+  final Uint8List _data;
+  final _cache = <String, MemoryImage>{};
 
   @override
-  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => available.contains((coordinates.z, coordinates.x, coordinates.y))
-      ? NetworkImage('demo_tiles/${coordinates.z}/${coordinates.x}/${coordinates.y}.jpg')
-      : MemoryImage(_transparent);
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
+    final key = '${coordinates.z}/${coordinates.x}/${coordinates.y}';
+    final at = _index[key];
+    if (at == null) return MemoryImage(_transparent);
+    return _cache.putIfAbsent(key, () => MemoryImage(Uint8List.sublistView(_data, at.$1, at.$1 + at.$2)));
+  }
 }
 
 class DemoApp extends StatelessWidget {
@@ -65,8 +85,7 @@ class _DemoScreenState extends State<DemoScreen> {
   late final List<Waypoint> _waypoints = demoWaypoints();
   late final List<LatLon> _line = [for (final w in _waypoints) (lat: w.latitud, lon: w.longitud)];
   late final List<RoadbookEntry> _entries = buildEntries(_waypoints);
-  late final DemoTiles _tiles =
-      DemoTiles(tilesFor(boundsWithMargin(_line, demoMarginKm), demoMinZoom, demoMaxZoom).toSet());
+  DemoTilePack? _tiles;
   late RoadbookEngine _engine;
   final _nav = NavigationEngine();
   SimulatorGpsSource? _sim;
@@ -86,6 +105,9 @@ class _DemoScreenState extends State<DemoScreen> {
       _bannerTimer = Timer(const Duration(seconds: 4), () => mounted ? setState(() => _banner = null) : null);
     };
     _restart();
+    DemoTilePack.load().then((t) {
+      if (mounted) setState(() => _tiles = t);
+    }, onError: (Object e) => debugPrint('No se pudo cargar el mapa: $e'));
   }
 
   void _restart() {
@@ -137,6 +159,7 @@ class _DemoScreenState extends State<DemoScreen> {
         child: Stack(fit: StackFit.expand, children: [
           NavMap(
             tiles: _tiles,
+            noMapText: 'Cargando mapa…',
             minNativeZoom: demoMinZoom,
             maxNativeZoom: demoMaxZoom,
             route: _line,
