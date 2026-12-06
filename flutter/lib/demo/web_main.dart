@@ -37,8 +37,8 @@ class DemoTiles extends TileProvider {
   final Set<(int, int, int)> available;
 
   @override
-  ImageProvider getImage(TileCoordinates c, TileLayer options) => available.contains((c.z, c.x, c.y))
-      ? NetworkImage('demo_tiles/${c.z}/${c.x}/${c.y}.jpg')
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => available.contains((coordinates.z, coordinates.x, coordinates.y))
+      ? NetworkImage('demo_tiles/${coordinates.z}/${coordinates.x}/${coordinates.y}.jpg')
       : MemoryImage(_transparent);
 }
 
