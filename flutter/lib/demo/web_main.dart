@@ -7,7 +7,6 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -33,34 +32,26 @@ final _transparent = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
 
 /// Todos los tiles de la demo en un solo archivo junto a la página
-/// (demo_tiles.bin): [largo del índice u32][índice JSON "z/x/y": [inicio,
-/// largo]][JPEGs]. Una sola descarga en vez de cientos.
+/// (demo_tiles.json: "z/x/y" → JPEG en base64). Una sola descarga en vez de
+/// cientos.
 class DemoTilePack extends TileProvider {
-  DemoTilePack(this._index, this._data);
+  DemoTilePack(this._pack);
 
   static Future<DemoTilePack> load() async {
-    // fetch del navegador (NetworkAssetBundle usa dart:io, que no existe en web).
-    final response = await http.get(Uri.base.resolve('demo_tiles.bin'));
+    final response = await http.get(Uri.base.resolve('demo_tiles.json'));
     if (response.statusCode != 200) throw StateError('HTTP ${response.statusCode}');
-    final all = response.bodyBytes;
-    final n = ByteData.sublistView(all).getUint32(0, Endian.little);
-    final raw = jsonDecode(utf8.decode(all.sublist(4, 4 + n))) as Map<String, dynamic>;
-    return DemoTilePack(
-      {for (final e in raw.entries) e.key: ((e.value as List)[0] as int, (e.value as List)[1] as int)},
-      Uint8List.sublistView(all, 4 + n),
-    );
+    return DemoTilePack((jsonDecode(response.body) as Map<String, dynamic>).cast<String, String>());
   }
 
-  final Map<String, (int, int)> _index;
-  final Uint8List _data;
+  final Map<String, String> _pack;
   final _cache = <String, MemoryImage>{};
 
   @override
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
     final key = '${coordinates.z}/${coordinates.x}/${coordinates.y}';
-    final at = _index[key];
-    if (at == null) return MemoryImage(_transparent);
-    return _cache.putIfAbsent(key, () => MemoryImage(Uint8List.sublistView(_data, at.$1, at.$1 + at.$2)));
+    final b64 = _pack[key];
+    if (b64 == null) return MemoryImage(_transparent);
+    return _cache.putIfAbsent(key, () => MemoryImage(base64Decode(b64)));
   }
 }
 

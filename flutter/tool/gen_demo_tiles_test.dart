@@ -1,10 +1,9 @@
 // Genera los tiles de la demo web con el generador de mapas de la 2.0.
 // Uso (desde flutter/): flutter test tool/gen_demo_tiles_test.dart
-// Salida: build/demo_tiles.bin (todos los tiles en un archivo; ver
-// DemoTilePack en lib/demo/web_main.dart).
+// Salida: build/demo_tiles.json (todos los tiles en un archivo, JPEG en
+// base64; ver DemoTilePack en lib/demo/web_main.dart).
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,21 +26,14 @@ void main() {
     final tiles = tilesFor(boundsWithMargin(route.line, demoMarginKm), demoMinZoom, demoMaxZoom);
     await tester.runAsync(() async {
       final labels = {for (var z = demoMinZoom; z <= demoMaxZoom; z++) z: placeLabels(route.notes, z)};
-      final index = <String, List<int>>{};
-      final data = BytesBuilder(copy: false);
+      final pack = <String, String>{};
       for (final (z, x, y) in tiles) {
         final jpg = await renderTile(route, z, x, y, labels[z]!, quality: 82);
-        index['$z/$x/$y'] = [data.length, jpg.length];
-        data.add(jpg);
+        pack['$z/$x/$y'] = base64Encode(jpg);
       }
-      final header = utf8.encode(jsonEncode(index));
-      final out = BytesBuilder()
-        ..add((ByteData(4)..setUint32(0, header.length, Endian.little)).buffer.asUint8List())
-        ..add(header)
-        ..add(data.takeBytes());
-      File('build/demo_tiles.bin')
+      File('build/demo_tiles.json')
         ..parent.createSync(recursive: true)
-        ..writeAsBytesSync(out.takeBytes());
+        ..writeAsStringSync(jsonEncode(pack));
     });
     // ignore: avoid_print
     print('Tiles generados: ${tiles.length}');
