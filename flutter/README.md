@@ -21,7 +21,7 @@ Requiere Flutter **3.44.x** (la última versión que soporta `flutterpi_tool`).
 ```bash
 cd flutter
 flutter pub get
-flutter test                    # 77 tests
+flutter test                    # 80 tests
 ROADBOOK_ROOT=.. flutter run -d linux   # en el escritorio, con los datos de la 1.x
 ```
 

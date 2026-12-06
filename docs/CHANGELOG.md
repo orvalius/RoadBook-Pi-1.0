@@ -871,14 +871,16 @@ referencia y respaldo.
   tiempo de ejecución). Incluye `example_logger`; los plugins Python de
   `plugins/` no se cargan en la 2.0.
 
+- **Teclado en pantalla** (flutter-pi no trae uno): aparece al tocar un
+  campo, en español con ñ y tecla de tilde (´ + vocal), numérico en los
+  campos de números. Se desactiva en Configuración si hay teclado USB.
+
 ### Pendiente
 
-- Teclado en pantalla: flutter-pi no trae uno. Para cargar textos
-  (nombres de waypoints, mensajes) hace falta un teclado USB.
 - Probar rendimiento en una Pi 2 real.
 
 ### Tests
 
-- 77 tests (`flutter test`): núcleo, datos, compatibilidad con la base
+- 80 tests (`flutter test`): núcleo, datos, compatibilidad con la base
   1.x, GPS (serie, gpsd con servidor local, simulador), audio, pantallas
   a 800×480 (sin desbordes), generador de mapas.
