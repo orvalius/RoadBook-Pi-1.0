@@ -10,8 +10,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:http/http.dart' as http;
 
 import '../core/geo.dart';
 import '../core/models.dart';
@@ -39,9 +39,11 @@ class DemoTilePack extends TileProvider {
   DemoTilePack(this._index, this._data);
 
   static Future<DemoTilePack> load() async {
-    final bytes = await NetworkAssetBundle(Uri.base).load('demo_tiles.bin');
-    final all = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
-    final n = bytes.getUint32(0, Endian.little);
+    // fetch del navegador (NetworkAssetBundle usa dart:io, que no existe en web).
+    final response = await http.get(Uri.base.resolve('demo_tiles.bin'));
+    if (response.statusCode != 200) throw StateError('HTTP ${response.statusCode}');
+    final all = response.bodyBytes;
+    final n = ByteData.sublistView(all).getUint32(0, Endian.little);
     final raw = jsonDecode(utf8.decode(all.sublist(4, 4 + n))) as Map<String, dynamic>;
     return DemoTilePack(
       {for (final e in raw.entries) e.key: ((e.value as List)[0] as int, (e.value as List)[1] as int)},
