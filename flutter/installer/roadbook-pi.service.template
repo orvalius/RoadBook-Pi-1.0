@@ -1,0 +1,20 @@
+[Unit]
+Description=RoadBook Pi 2.0 - Navegación basada en eventos geográficos
+After=multi-user.target systemd-udev-settle.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=__USER__
+SupplementaryGroups=render video input dialout audio
+Environment=ROADBOOK_ROOT=__DATA__
+WorkingDirectory=__DATA__
+ExecStart=__FLUTTER_PI__ --release __APP__
+Restart=on-failure
+RestartSec=5
+# La app cierra en orden ante SIGTERM (GPS, audio, mapa, base de datos).
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

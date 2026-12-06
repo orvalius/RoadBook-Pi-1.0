@@ -1,0 +1,36 @@
+name: roadbook_pi
+description: RoadBook Pi 2.0 — navegación por eventos GPS para Raspberry Pi (Flutter).
+publish_to: none
+version: 2.0.0-dev
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: ^8.4.0
+  http: ^1.2.2
+  image: ^4.5.4
+  latlong2: ">=0.9.1 <0.11.0"
+  logging: ^1.3.0
+  sqlite3: ^3.1.6
+  xml: ^6.5.0
+
+dev_dependencies:
+  fake_async: ^1.3.1
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  # Fuente propia: misma letra en la Pi y en la demo web (que no puede bajar
+  # fuentes de Google), con ñ, tildes y los símbolos de la tira.
+  fonts:
+    - family: DejaVu Sans
+      fonts:
+        - asset: fonts/DejaVuSans.ttf
+        - asset: fonts/DejaVuSans-Bold.ttf
+          weight: 700

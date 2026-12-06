@@ -1,0 +1,135 @@
+name: Flutter 2.0
+
+on:
+  push:
+    branches: [v2.0-flutter]
+    paths: ["flutter/**", ".github/workflows/flutter.yml"]
+  pull_request:
+    paths: ["flutter/**", ".github/workflows/flutter.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # 3.44.x: la última que soporta flutterpi_tool (motor de la Pi)
+          # y anterior al paso de Material a paquete aparte.
+          flutter-version: 3.44.x
+          cache: true
+      - name: Versión
+        run: echo "::notice title=Flutter::$(flutter --version | head -1)"
+
+      - name: Dependencias
+        run: |
+          flutter pub get > pub.txt 2>&1 || { cat pub.txt; grep -vE "^\s*$" pub.txt | tail -15 | sed 's/^/::error title=pub get::/'; exit 1; }
+          cat pub.txt
+      - name: Formato (informativo)
+        run: |
+          dart format --output=none lib test | grep -E "^Changed" | sed -E 's/^Changed (.*)$/::warning file=flutter\/\1::dart format cambiaría este archivo/' || true
+      - name: Análisis
+        # Cada problema se publica como anotación del check (visible desde la API de checks).
+        run: |
+          flutter analyze --no-fatal-infos > analyze.txt 2>&1 || status=$?
+          cat analyze.txt
+          grep -E "^ *(error|warning|info) •" analyze.txt | while IFS='•' read -r level msg loc code; do
+            file=$(echo "$loc" | awk -F: '{print $1}' | xargs); line=$(echo "$loc" | awk -F: '{print $2}')
+            echo "::$( [ "$(echo $level | xargs)" = error ] && echo error || echo warning ) file=flutter/$file,line=$line::$(echo $msg | xargs) [$(echo $code | xargs)]"
+          done
+          exit ${status:-0}
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: |
+          flutter test --timeout 90s --reporter expanded > test.txt 2>&1 || status=$?
+          cat test.txt
+          # Cada test que falla, con sus primeras líneas de error, como anotación.
+          awk '/\[E\]/{n=14} n>0{print; n--}' test.txt | tr '\n' '|' | sed 's/|[0-9][0-9]:[0-9][0-9] +/\n&/g' \
+            | grep "\[E\]" | cut -c1-1500 | sed 's/%/%25/g; s/|/%0A/g; s/^/::error title=Test fallido::/' || true
+          tail -1 test.txt | sed 's/^/::notice title=Tests::/'
+          exit ${status:-0}
+
+  pi-bundle:
+    # Compilación para la Raspberry Pi 2 (ARMv7, flutter-pi) con flutterpi_tool.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.x
+          cache: true
+      - name: flutterpi_tool
+        run: |
+          flutter pub global activate flutterpi_tool
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+      - name: Build armv7 (Pi 2)
+        run: |
+          flutter pub get
+          flutterpi_tool build --arch=arm --cpu=generic --release > build.txt 2>&1 || status=$?
+          cat build.txt
+          if [ -n "$status" ]; then grep -vE "^\s*$" build.txt | tail -20 | sed 's/^/::error title=Build Pi::/'; exit $status; fi
+          mkdir -p dist && cp -r build/flutter-pi/armv7-generic/. dist/app && cp installer/* dist/
+          chmod +x dist/install.sh
+          echo "::notice title=Bundle::$(du -sh dist | cut -f1) — $(cd dist/app && find . -maxdepth 2 -type f | sort | tr '\n' ' ')"
+          find dist/app -name '*.so*' | grep -q sqlite || echo "::warning title=SQLite::El paquete no trae libsqlite3: se usará la del sistema (libsqlite3-0)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roadbook-pi-2.0-armv7
+          path: flutter/dist
+          if-no-files-found: error
+
+  web-demo:
+    # Demo en el navegador: la pantalla de navegación real con el simulador.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.x
+          cache: true
+      - name: Build web
+        run: |
+          flutter create --platforms web --project-name roadbook_pi . > /dev/null
+          flutter pub get
+          flutter test tool/gen_demo_tiles_test.dart
+          flutter build web --release -t lib/demo/web_main.dart --no-web-resources-cdn --pwa-strategy=none
+          sed -i 's|<base href="/">|<base href="./">|' build/web/index.html
+          cp build/demo_tiles.json build/web/
+          echo "::notice title=Demo web::$(du -sh build/web | cut -f1), $(find build/web -type f | wc -l) archivos"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roadbook-pi-2.0-web-demo
+          path: flutter/build/web
+          if-no-files-found: error
+      - name: Publicar en la rama demo-web
+        if: github.event_name != 'pull_request'
+        working-directory: flutter/build/web
+        run: |
+          git init -q && git checkout -q -b demo-web
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Demo web de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" demo-web
