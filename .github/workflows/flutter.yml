@@ -99,6 +99,8 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: flutter
@@ -123,3 +125,11 @@ jobs:
           name: roadbook-pi-2.0-web-demo
           path: flutter/build/web
           if-no-files-found: error
+      - name: Publicar en la rama demo-web
+        if: github.event_name != 'pull_request'
+        working-directory: flutter/build/web
+        run: |
+          git init -q && git checkout -q -b demo-web
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Demo web de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" demo-web
