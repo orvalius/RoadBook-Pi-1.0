@@ -3,6 +3,7 @@
 // Salida: build/demo_tiles/z/x/y.jpg
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roadbook_pi/core/terrain.dart';
 import 'package:roadbook_pi/demo/demo_route.dart';
@@ -11,6 +12,10 @@ import 'package:roadbook_pi/services/map_generator.dart';
 
 void main() {
   testWidgets('tiles de la demo', (tester) async {
+    // En los tests Flutter dibuja con una fuente de bloques: cargar la real.
+    final loader = FontLoader('DejaVu Sans')
+      ..addFont(Future.value(ByteData.sublistView(File('fonts/DejaVuSans.ttf').readAsBytesSync())));
+    await tester.runAsync(loader.load);
     final wps = demoWaypoints();
     final route = RouteMap(
       line: [for (final w in wps) (lat: w.latitud, lon: w.longitud)],
