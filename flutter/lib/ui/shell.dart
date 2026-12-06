@@ -58,14 +58,17 @@ class _ShellState extends State<Shell> {
         Container(
           width: 64,
           color: RbColors.panel,
-          child: Column(children: [
-            for (final (i, s) in widget.screens.indexed)
-              _SideButton(
-                spec: s,
-                selected: i == _index,
-                onTap: () => setState(() => _index = i),
-              ),
-          ]),
+          // Desplazable: con el teclado en pantalla abierto quedan ~280 px.
+          child: SingleChildScrollView(
+            child: Column(children: [
+              for (final (i, s) in widget.screens.indexed)
+                _SideButton(
+                  spec: s,
+                  selected: i == _index,
+                  onTap: () => setState(() => _index = i),
+                ),
+            ]),
+          ),
         ),
         const VerticalDivider(width: 1),
         Expanded(
